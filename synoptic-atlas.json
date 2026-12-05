@@ -1,6 +1,6 @@
 {
   "name": "windy-plugin-synoptic-atlas",
-  "version": "1.3.0",
+  "version": "1.3.2",
   "icon": "🌐",
   "title": "Synoptic Atlas",
   "description": "Independent geopotential height and temperature isolines, with pressure levels and labels.",
@@ -10,6 +10,6 @@
   "mobileUI": "small",
   "addToContextmenu": false,
   "listenToSingleclick": false,
-  "built": 1792406722849,
-  "builtReadable": "2026-10-19T10:45:22.849Z"
+  "built": 1796478379171,
+  "builtReadable": "2026-12-05T13:46:19.171Z"
 }
