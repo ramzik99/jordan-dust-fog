@@ -13,6 +13,7 @@
   let product = '', timestamp = Date.now(), status: any = { loading: false, errors: [], active: [] };
   let listener: any, modelListener: any, timer: any, clock: any, animation = 0, observer: ResizeObserver | null = null;
   const displayTime = (value: any) => new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const displayRunTime = (value: number) => new Date(value).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   $: if (layer) layer.set(options, timestamp, enabled, product);
   function save() { try { localStorage.setItem('synoptic-atlas.options.v1', JSON.stringify(options)); } catch {} }
   function closePlugin() { broadcast.emit('rqstClose', config.name); }
@@ -66,6 +67,11 @@
       </div>
     {/each}
     <p class="stamp" data-testid="contour-model">Model: {product.toUpperCase() || 'Unavailable'}</p>
+    {#if status.active.length && status.product === product}
+      <p class="stamp model-run" data-testid="contour-run">
+        {status.runTimes.length > 1 ? 'Model runs' : 'Model run'} {status.runTimes.length ? status.runTimes.map(displayRunTime).join(' · ') : 'unavailable'}
+      </p>
+    {/if}
     {#if status.loading}<p role="status">Loading contours…</p>{/if}
     {#each status.errors as message}<p class="error" role="alert">{message}</p>{/each}
     {#if status.validTime && status.active.length}<p class="stamp" data-testid="contour-time">Valid {displayTime(status.validTime)}</p>{/if}
@@ -100,6 +106,7 @@
     .panel{touch-action:pan-y;overscroll-behavior:contain}
     label,button,summary{-webkit-user-select:none;user-select:none}
     .stamp{display:inline-block;margin:4px 0;font-size:10px}
+    .model-run{display:block}
     .more{margin-top:4px;padding-top:4px}summary{font-size:11px}
     .restore{padding:8px 10px}
   }

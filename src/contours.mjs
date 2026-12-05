@@ -162,15 +162,20 @@ export class ContourOverlay {
           const result=await this.provider.load({map:this.map,product:this.product,timestamp:this.timestamp,field,level:config.level,abort});
           if(this.dead || epoch!==this.epoch || abort.signal.aborted) return;
           const segments=contourSegments(result.values,result.grid,config.step);
-          this.validTime=result.validTime;
-          this.layers.push({field,level:config.level,segments});
+          this.layers.push({field,level:config.level,segments,validTime:result.validTime,runTime:result.runTime});
           this.layers.sort((a,b)=>Object.keys(CONTOUR_FIELDS).indexOf(a.field)-Object.keys(CONTOUR_FIELDS).indexOf(b.field));
           this.onRender();
         } catch(error) {
           if(epoch===this.epoch) errors.push(CONTOUR_FIELDS[field].label+': '+(abort.signal.aborted?'request timed out':error.message));
         }
       }));
-      if(!this.dead && epoch===this.epoch) this.onChange({loading:false,errors,active:this.layers.map(l=>l.field),validTime:this.validTime,product:this.product});
+      if (!this.dead && epoch === this.epoch) {
+        const runTimes = [...new Set(this.layers.map(layer => layer.runTime))].filter(Number.isFinite).sort((a,b) => a-b);
+        this.onChange({
+          loading:false, errors, active:this.layers.map(layer => layer.field),
+          validTime:this.layers[0]?.validTime, runTimes, product:this.product,
+        });
+      }
     } finally { clearTimeout(timeout); }
   }
   paint() {
