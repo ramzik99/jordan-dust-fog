@@ -13,6 +13,15 @@ export function windyPathTime(path) {
   if(!/^\d{10}(\d{2})?$/.test(compact))return NaN;
   return Date.parse(compact.slice(0,4)+'-'+compact.slice(4,6)+'-'+compact.slice(6,8)+'T'+compact.slice(8,10)+':'+(compact.slice(10,12)||'00')+':00Z');
 }
+function modelRunTime(value) {
+  if (typeof value === 'number') {
+    const time = Math.abs(value) < 1e11 ? value * 1000 : value;
+    return Number.isFinite(new Date(time).getTime()) ? time : null;
+  }
+  if (typeof value !== 'string') return null;
+  const time = /^\d{4}-\d{2}-\d{2}T/.test(value) ? Date.parse(value) : windyPathTime(value);
+  return Number.isFinite(time) ? time : null;
+}
 function interrupted() { return new DOMException('Request cancelled','AbortError'); }
 function checked(promise, signal) {
   if(signal.aborted) return Promise.reject(interrupted());
@@ -81,7 +90,7 @@ export function createTileContourProvider({products,createParams,getDataZoom,Int
         }));
         if(abort.signal.aborted)throw interrupted();
         if(!values.some(Number.isFinite))throw Error('No data for this model, area, level and time');
-        return {values,grid,validTime:new Date(validTime).toISOString(),runTime:params.refTime};
+        return {values,grid,validTime:new Date(validTime).toISOString(),runTime:modelRunTime(params.refTime)};
       } finally {
         parent.signal.removeEventListener('abort',stop);active.delete(abort);
         abort.abort();interpolator?.destroy();

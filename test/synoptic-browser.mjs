@@ -13,7 +13,7 @@ const broadcast={emit:(event,name)=>{testHost.closeRequests.push([event,name]);i
 window.testHost={store,events,listeners,hostInputs:0,closeRequests:[],fail:'',delay:0,requests:[],freed:0};
 const model=(name,hours=384)=>({modelName:name,levels:['925h','850h','700h','500h','300h'],isolines:['gh'],overlays:['temp'],getCalendar:async()=>({timestamps:[${Date.parse(manifest.runTime)},${Date.parse(manifest.runTime)}+hours*3600000]}),pointIsInBounds:()=>true});
 const products={ecmwf:model('ECMWF'),gfs:model('GFS'),icon:model('ICON',120),mblue:{...model('Meteoblue'),levels:['surface'],isolines:[]}};
-const renderUtils={createFullRenderingParams:async(field,params,time)=>{testHost.requests.push({...params,time});return {...params,layer:field,path:new Date(time).toISOString().slice(0,13).replaceAll('-','').replace('T',''),refTime:'test-run',fullPath:'tile/'+params.product+'/'+field+'/'+params.level+'/'+time+'/<z>/<x>/<y>'}},getDataZoom:()=>2};
+const renderUtils={createFullRenderingParams:async(field,params,time)=>{testHost.requests.push({...params,time});return {...params,layer:field,path:new Date(time).toISOString().slice(0,13).replaceAll('-','').replace('T',''),refTime:params.product==='gfs'?'2026-10-19T06:00:00Z':'2026-10-19T00:00:00Z',fullPath:'tile/'+params.product+'/'+field+'/'+params.level+'/'+time+'/<z>/<x>/<y>'}},getDataZoom:()=>2};
 class TileLayerInterpolator{createFun(cb){cb(async({lat,lon},abort,params)=>{
 if(testHost.delay)await new Promise(r=>setTimeout(r,testHost.delay));
 if(testHost.fail===params.layer)throw Error('HTTP 503');
@@ -109,9 +109,11 @@ try{
     await page.evaluate(t=>testHost.store.set('timestamp',t),Date.parse(manifest.runTime)+360*3600000);
     await active('gh:700,temp:300');
     await page.waitForFunction(()=>document.querySelector('[data-testid="contour-time"]')?.textContent.includes('Valid'));
+    assert.match(await page.getByTestId('contour-run').innerText(), /2026-10-19 00:00 UTC/);
     assert.equal(await page.getByRole('alert').count(),0);scenarios++;
     await page.evaluate(()=>{testHost.requests=[];testHost.store.set('product','gfs')});
     await page.waitForFunction(()=>document.querySelector('[data-synoptic-contours]')?.dataset.product==='gfs');
+    await page.waitForFunction(()=>document.querySelector('[data-testid="contour-run"]')?.textContent.includes('2026-10-19 06:00 UTC'));
     await active('gh:700,temp:300');
     assert.ok(await page.evaluate(()=>testHost.requests.length>0&&testHost.requests.every(r=>r.product==='gfs')));
     assert.deepEqual(await page.evaluate(()=>[testHost.store.get('overlay'),testHost.store.get('level')]),['wind','surface']);scenarios++;

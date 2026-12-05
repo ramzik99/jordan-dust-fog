@@ -7,7 +7,7 @@ const map={getBounds:()=>({getWest:()=>170,getEast:()=>190,getSouth:()=>-10,getN
 function fixture(){
  const calls=[],freed=[],catalog={};
  for(const name of ['ecmwf','gfs','icon'])catalog[name]={modelName:name,isolines:['gh'],overlays:['temp'],levels:['500h','850h'],getCalendar:async()=>({timestamps:[1000,2000]}),pointIsInBounds:()=>true};
- const provider=createTileContourProvider({products:catalog,createParams:async(field,params,time)=>{calls.push({field,...params,time});return {...params,path:'2026101912',refTime:'run',fullPath:params.product+'/'+field+'/<z>/<x>/<y>'}},getDataZoom:()=>1,Interpolator:class{createFun(cb){cb(async(p,a,params)=>[params.overlay==='gh'?5600:273.15,0,0])}destroy(){}},tiles:{get:async url=>({value:{valid:true},url}),free:t=>freed.push(t)},applyUrlTemplate:(s,p)=>s.replace(/<([zxy])>/g,(_,k)=>p[k])});
+ const provider=createTileContourProvider({products:catalog,createParams:async(field,params,time)=>{calls.push({field,...params,time});return {...params,path:'2026101912',refTime:params.product==='ecmwf'?'2026/10/19/00':params.product==='gfs'?Date.parse('2026-10-19T06:00:00Z')/1000:'2026-10-19T12:00:00Z',fullPath:params.product+'/'+field+'/<z>/<x>/<y>'}},getDataZoom:()=>1,Interpolator:class{createFun(cb){cb(async(p,a,params)=>[params.overlay==='gh'?5600:273.15,0,0])}destroy(){}},tiles:{get:async url=>({value:{valid:true},url}),free:t=>freed.push(t)},applyUrlTemplate:(s,p)=>s.replace(/<([zxy])>/g,(_,k)=>p[k])});
  return {provider,calls,freed,catalog};
 }
 test('Windy scalar units and missing values are explicit',()=>{
@@ -26,6 +26,7 @@ test('native requests preserve selected model, field, level and time; tiles are 
  for(const product of ['ecmwf','gfs','icon']){
  const result=await provider.load({map,product,timestamp:1500,field:'gh',level:500,abort:new AbortController()});
  assert.ok(result.values.every(v=>v===560));
+ assert.equal(result.runTime, Date.parse({ecmwf:'2026-10-19T00:00:00Z',gfs:'2026-10-19T06:00:00Z',icon:'2026-10-19T12:00:00Z'}[product]));
  assert.deepEqual(calls.at(-1),{field:'gh',product,overlay:'gh',level:'500h',time:1500});
  }
  await Promise.resolve();assert.ok(freed.length>0);provider.destroy();
