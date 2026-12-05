@@ -66,12 +66,12 @@
         <select aria-label={CONTOUR_FIELDS[key].label + ' pressure level'} bind:value={options[key].level} on:change={save} disabled={!enabled}>{#each PRESSURE_LEVELS as level}<option value={level}>{level} hPa</option>{/each}</select>
       </div>
     {/each}
-    <p class="stamp" data-testid="contour-model">Model: {product.toUpperCase() || 'Unavailable'}</p>
-    {#if status.active.length && status.product === product}
-      <p class="stamp model-run" data-testid="contour-run">
-        {status.runTimes.length > 1 ? 'Model runs' : 'Model run'} {status.runTimes.length ? status.runTimes.map(displayRunTime).join(' · ') : 'unavailable'}
-      </p>
-    {/if}
+    <p class="stamp">
+      <span data-testid="contour-model">Model: {product.toUpperCase() || 'Unavailable'}</span>
+      {#if status.active.length && status.product === product}
+        <span data-testid="contour-run"> · {status.runTimes.length > 1 ? 'Runs' : 'Run'} {status.runTimes.length ? status.runTimes.map(displayRunTime).join(' · ') : 'unavailable'}</span>
+      {/if}
+    </p>
     {#if status.loading}<p role="status">Loading contours…</p>{/if}
     {#each status.errors as message}<p class="error" role="alert">{message}</p>{/each}
     {#if status.validTime && status.active.length}<p class="stamp" data-testid="contour-time">Valid {displayTime(status.validTime)}</p>{/if}
@@ -90,7 +90,7 @@
   .atlas-controls{position:fixed;left:12px;bottom:95px;z-index:10000;isolation:isolate;pointer-events:auto;width:280px;max-width:calc(100vw - 24px);font:12px/1.4 system-ui,sans-serif;color:#f0f5f8}
   .panel,.restore{background:#142536;border:1px solid #526879;border-radius:12px;box-shadow:0 5px 20px #0005}.panel{padding:12px;max-height:calc(100dvh - 180px);overflow:auto;box-sizing:border-box}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}header strong{font-size:17px}.panel-actions{display:flex;gap:5px}.restore{padding:10px}
   button,select,input{font:inherit;color:inherit;background:#253d50;border:1px solid #526879;border-radius:6px;padding:5px 7px}button,select,summary{cursor:pointer}button:disabled,select:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffd166;outline-offset:2px}input[type=checkbox]{accent-color:#ffd166;width:15px;height:15px;margin:0}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0}.row label{font-size:12px}label{display:flex;align-items:center;gap:7px}.row select{font-size:11px;min-width:88px}.stamp{font-size:11px;color:#bdccd9;margin:8px 0}.error{background:#692f30;padding:8px;border-radius:6px;font-size:11px}p[role=status]{font-size:11px}.more{border-top:1px solid #42586b;margin-top:8px;padding-top:8px}summary{font-size:11px}.toolbar,.switches{display:flex;gap:8px;align-items:center;margin:10px 0}.switches button{margin-left:auto}button{font-size:11px}.spacing{justify-content:space-between;margin:10px 0;font-size:11px}small{display:block;font-size:10px;color:#bbcad6;margin-top:10px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0}.row label{font-size:12px}label{display:flex;align-items:center;gap:7px}.row select{font-size:11px;min-width:88px}.stamp{font-size:11px;color:#bdccd9;margin:6px 0}.error{background:#692f30;padding:8px;border-radius:6px;font-size:11px}p[role=status]{font-size:11px}.more{border-top:1px solid #42586b;margin-top:8px;padding-top:8px}summary{font-size:11px}.toolbar,.switches{display:flex;gap:8px;align-items:center;margin:10px 0}.switches button{margin-left:auto}button{font-size:11px}.spacing{justify-content:space-between;margin:10px 0;font-size:11px}small{display:block;font-size:10px;color:#bbcad6;margin-top:10px}
   @media(max-width:600px){
     .atlas-controls{left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100vw - 16px);max-width:none}
     .atlas-controls:global(.mobile-docked){position:relative;left:auto;bottom:auto;width:auto;margin:4px 8px calc(8px + env(safe-area-inset-bottom,0px));max-width:none}
@@ -105,8 +105,7 @@
     .switches label{min-height:44px}.spacing select{min-height:44px;font-size:16px}
     .panel{touch-action:pan-y;overscroll-behavior:contain}
     label,button,summary{-webkit-user-select:none;user-select:none}
-    .stamp{display:inline-block;margin:4px 0;font-size:10px}
-    .model-run{display:block}
+    .stamp{display:inline-block;margin:3px 0;font-size:10px}
     .more{margin-top:4px;padding-top:4px}summary{font-size:11px}
     .restore{padding:8px 10px}
   }
