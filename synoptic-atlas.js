@@ -1,6 +1,6 @@
 const __pluginConfig =  {
   "name": "windy-plugin-synoptic-atlas",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "icon": "🌐",
   "title": "Synoptic Atlas",
   "description": "Independent geopotential height and temperature isolines, with pressure levels and labels.",
@@ -10,8 +10,8 @@ const __pluginConfig =  {
   "mobileUI": "small",
   "addToContextmenu": false,
   "listenToSingleclick": false,
-  "built": 1798616862063,
-  "builtReadable": "2026-12-30T07:47:42.063Z"
+  "built": 1798617028631,
+  "builtReadable": "2026-12-30T07:50:28.631Z"
 };
 
 // transformCode: import { map } from '@windy/map';
