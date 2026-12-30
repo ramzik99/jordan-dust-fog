@@ -10,8 +10,8 @@ const __pluginConfig =  {
   "mobileUI": "small",
   "addToContextmenu": false,
   "listenToSingleclick": false,
-  "built": 1796478379144,
-  "builtReadable": "2026-12-05T13:46:19.144Z"
+  "built": 1798616862063,
+  "builtReadable": "2026-12-30T07:47:42.063Z"
 };
 
 // transformCode: import { map } from '@windy/map';
@@ -1354,7 +1354,7 @@ function contourHalo(color) {
 }
 const clampLat = lat => Math.max(-85.05112878, Math.min(85.05112878, lat));
 function drawContours(ctx, map, layers, options, width, height) {
-  ctx.clearRect(0, 0, width, height); const bounds = map.getBounds(), occupied = new Set(), labelGroups = [], boxes = [];
+  ctx.clearRect(0, 0, width, height); const bounds = map.getBounds(), labelGroups = [], boxes = [];
   for (const layer of layers) {
     const config = options[layer.field], visible = [];
     if (!config?.on || config.level !== layer.level) continue;
@@ -1376,19 +1376,28 @@ function drawContours(ctx, map, layers, options, width, height) {
       ctx.strokeStyle = color; ctx.lineWidth = layer.field === 'gh' ? 1.8 : 1.3; ctx.stroke();
     }
     ctx.setLineDash([]);
-    labelGroups.push({ layer, config, visible });
+    labelGroups.push({ layer, visible });
   }
   if (options.labels) {
-    for (const { layer, config, visible } of labelGroups) {
+    // Screen pixels keep repeat spacing consistent across zoom levels.
+    const repeatDistance = 320;
+    const metrics = new Map();
+    for (const { layer, visible } of labelGroups) {
       ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const [a,b,level] of visible) {
         const x=(a.x+b.x)/2, y=(a.y+b.y)/2;
-        if (x<45 || x>width-45 || y<18 || y>height-18) continue;
-        const cell = layer.field+':'+Math.floor(x/135)+':'+Math.floor(y/65); if (occupied.has(cell)) continue;
+        if (x<35 || x>width-35 || y<18 || y>height-18) continue;
         const label = `${layer.level}h ${level}${layer.field === 'gh' ? ' dam' : '\u00b0C'}`;
-        const half=(ctx.measureText?.(label).width || label.length*6)/2;
-        if(boxes.some(b=>Math.abs(b.x-x)<b.half+half+5 && Math.abs(b.y-y)<19)) continue;
-        occupied.add(cell); boxes.push({x,y,half});
+        if (!metrics.has(label)) metrics.set(label, (ctx.measureText?.(label).width || label.length*6)/2);
+        const half = metrics.get(label);
+        if (x < half+6 || x > width-half-6) continue;
+        // Leave room for adjacent contours while suppressing repeats in any direction.
+        if (boxes.some(box => {
+          const dx = box.x-x, dy = box.y-y;
+          if (box.label === label) return dx*dx + dy*dy < repeatDistance*repeatDistance;
+          return (dx / (box.half+half+64))**2 + (dy / 80)**2 < 1;
+        })) continue;
+        boxes.push({x,y,half,label});
         const color = contourColor(layer.field, level);
         ctx.strokeStyle = contourHalo(color); ctx.lineWidth = 3.5; ctx.strokeText(label,x,y); ctx.fillStyle=color; ctx.fillText(label,x,y);
       }
