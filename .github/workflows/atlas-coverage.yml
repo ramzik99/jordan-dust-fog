@@ -16,6 +16,17 @@ jobs:
         with:
           node-version: 24
       - run: |
-          curl -fsSL --max-time 25 http://icon-downloads.mpimet.mpg.de/dwd_grids.xml -o /tmp/grids.xml
-          grep -i -B 5 -A 5 '0062_R03B08' /tmp/grids.xml | cut -c1-260
-          head -c 700 /tmp/grids.xml
+          curl -fsSL --max-time 150 http://icon-downloads.mpimet.mpg.de/grids/public/edzw/icon_grid_0062_R03B08_N02.nc -o /tmp/grid.nc
+          pip install netCDF4
+          python - <<'PY'
+          import netCDF4 as nc,numpy as np
+          g=nc.Dataset('/tmp/grid.nc')
+          x,y=[np.degrees(np.asarray(g[v][:])) for v in ('clon','clat')]
+          print('EXTENT',len(x),x.min(),x.max(),y.min(),y.max())
+          for lon in [-24,-20,-10,0,10,20,30,35,36,40,50,60,65]:
+              sel=y[abs(x-lon)<0.1]
+              if len(sel): print('LON',lon,sel.min(),sel.max())
+          for lat in range(20,75,2):
+              sel=x[abs(y-lat)<0.1]
+              if len(sel): print('LAT',lat,sel.min(),sel.max())
+          PY
