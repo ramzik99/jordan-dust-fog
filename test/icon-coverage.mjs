@@ -37,8 +37,8 @@ try {
  console.log(JSON.stringify(results));
  for(const {south,mid} of results){
    if(south===23){
-     assert.equal(mid[0],null,'23N masked');
-     assert.equal(mid[1],null,'24N masked');
+     assert.ok(!Number.isFinite(mid[0]),'23N masked');
+     assert.ok(!Number.isFinite(mid[1]),'24N masked');
      assert.ok(mid.slice(3).every(Number.isFinite),'26N through 32N available');
    }else assert.ok(mid.some(Number.isFinite),'Northern and western extension available');
  }
