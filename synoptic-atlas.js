@@ -1,6 +1,6 @@
 const __pluginConfig =  {
   "name": "windy-plugin-synoptic-atlas",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "icon": "🌐",
   "title": "Synoptic Atlas",
   "description": "Independent geopotential height and temperature isolines, with pressure levels and labels.",
@@ -10,8 +10,8 @@ const __pluginConfig =  {
   "mobileUI": "small",
   "addToContextmenu": false,
   "listenToSingleclick": false,
-  "built": 1798617028631,
-  "builtReadable": "2026-12-30T07:50:28.631Z"
+  "built": 1798797740485,
+  "builtReadable": "2027-01-01T10:02:20.485Z"
 };
 
 // transformCode: import { map } from '@windy/map';
@@ -761,16 +761,30 @@ function createTileContourProvider({products,createParams,getDataZoom,Interpolat
         const tileZoom=Math.round(Math.max(2,Math.min(10,zoom)))+1;
         const z=getDataZoom(params,tileZoom), scale=2**z, grid=viewportGrid(map);
         const values=new Float32Array(grid.width*grid.height).fill(NaN);
+        // DWD grid 0062 (6 Oct 2026) extends beyond Windy's old ICON-EU
+        // rectangle. Probe the rounded grid envelope only for masked tiles.
+        // sampleTile rejects missing neighbours at the actual model edge.
+        const maskedEU=product==='iconEu' && !!sampleTile &&
+          (params.JPGtransparency || params.PNGtransparency);
         let index=0;
         await Promise.all(Array.from({length:8},async()=>{
           while(index<values.length && !abort.signal.aborted){
             const at=index++, x=at%grid.width,y=Math.floor(at/grid.width);
             const lat=grid.latitudeStart+y*grid.latitudeStep,lon=wrapLongitude(grid.longitudeStart+x*grid.step);
-            if(model.pointIsInBounds&&!model.pointIsInBounds({lat,lon}))continue;
+            const probeEU=maskedEU && lat>=24.8 && lat<=71.7 && lon>=-25.5 && lon<=64;
+            if(!probeEU && model.pointIsInBounds && !model.pointIsInBounds({lat,lon}))continue;
             const phi=lat*Math.PI/180;
             const url=applyUrlTemplate(params.fullPath,{z,x:Math.floor((lon+180)/360*scale),y:Math.floor((1-Math.log(Math.tan(phi)+1/Math.cos(phi))/Math.PI)/2*scale)});
             let pending=tokens.get(url);
-            if(!pending){pending=tiles.get(url,abort.signal);tokens.set(url,pending);}
+            if(!pending){
+              pending=tiles.get(url,abort.signal);
+              // An unavailable regional edge tile must not erase neighbouring tiles.
+              if(maskedEU)pending=Promise.resolve(pending).catch(error=>{
+                if(abort.signal.aborted || error?.name==='AbortError')throw error;
+                return null;
+              });
+              tokens.set(url,pending);
+            }
             const token=await checked(pending,abort.signal);
             if(!token?.value?.valid)continue;
             const mx=(lon+180)/360*scale,my=(1-Math.log(Math.tan(phi)+1/Math.cos(phi))/Math.PI)/2*scale;
