@@ -8,6 +8,8 @@ The plugin reads Windy's native decoded forecast tiles for the selected model. H
 
 Model calendars and tile paths are resolved on each load. New data is checked every five minutes while the plugin is visible; update frequency and access follow Windy's model delivery and your account.
 
+ICON-EU uses Windy's native tile validity mask inside the extended DWD grid 0062 envelope (6 October 2026). The legacy host bounds may omit southern, western, northern and eastern edge data. Missing samples remain blank. Test the current Windy fields with `node test/icon-coverage.mjs` after installing Playwright Chromium.
+
 Development preview: https://cdn.jsdelivr.net/gh/ramzik99/jordan-dust-fog@synoptic-preview/synoptic-atlas.js
 
 Published installation URL (v1.3.0): https://windy-plugins.com/458307/windy-plugin-synoptic-atlas/1.3.0/plugin.min.js

@@ -77,3 +77,34 @@ test('tile reader accepts current and legacy fetch results, reuses images and cl
   reader.destroy();
  }
 });
+
+test('ICON-EU samples masked grid 62 beyond the legacy bounds only',async()=>{
+ const old=({lat,lon})=>lat>=29.5&&lat<=70.5&&lon>=-23.5&&lon<=62.5;
+ const model={pointIsInBounds:old,levels:['500h','850h'],isolines:['gh'],overlays:['temp'],getCalendar:async()=>({timestamps:[1000,2000]})};
+ const data=new Uint8Array(256*256*4);
+ const tile={valid:true,width:256,height:256,pixels:data,header:{decoderRmin:5650,decoderRstep:1}};
+ let masked=true, failWest=false;
+ const provider=createTileContourProvider({products:{iconEu:model,iconD2:model},sampleTile,
+   createParams:async(field,p)=>({...p,path:'2027010100',fullPath:field,JPGtransparency:masked}),
+   getDataZoom:()=>4,applyUrlTemplate:(_,p)=>String(p.x),
+   tiles:{get:async url=>{if(failWest&&Number(url)<10)throw Error('tile missing');return {value:tile}},free(){}}
+ });
+ const run=(lat,lon,product='iconEu',span=.1)=>provider.load({map:{getZoom:()=>7,getSize:()=>({x:36,y:36}),
+   getBounds:()=>({getWest:()=>lon-span,getEast:()=>lon+span,getSouth:()=>lat-.1,getNorth:()=>lat+.1})},
+   timestamp:1500,field:'gh',level:500,product,abort:new AbortController()});
+ for(const [lat,lon] of [[26,36],[65,-24],[71,25],[32,63]]){
+   assert.ok((await run(lat,lon)).values.every(x=>x===565));
+ }
+ await assert.rejects(run(23,36),/No data/);
+ await assert.rejects(run(27,36,'iconD2'),/No data/);
+ masked=false;
+ await assert.rejects(run(27,36),/No data/);
+ masked=true;
+ data.fill(255);
+ await assert.rejects(run(27,36),/No data/);
+ data.fill(0);
+ failWest=true;
+ const {values}=await run(27,45,'iconEu',1);
+ assert.ok(Number.isNaN(values[0]) && values[2]===565);
+ provider.destroy();
+});
