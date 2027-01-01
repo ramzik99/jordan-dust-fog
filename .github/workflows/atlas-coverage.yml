@@ -1,0 +1,21 @@
+name: Atlas ICON-EU coverage
+on:
+  push:
+    branches: [atlas-check-dwd-grid]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: |
+          curl -fsSL --max-time 30 https://icon-downloads.mpimet.mpg.de/dwd_grids.xml -o /tmp/grids.xml
+          grep -i -B 5 -A 5 '0062_R03B08' /tmp/grids.xml | cut -c1-260
+          head -c 700 /tmp/grids.xml
