@@ -10,8 +10,8 @@ const __pluginConfig =  {
   "mobileUI": "small",
   "addToContextmenu": false,
   "listenToSingleclick": false,
-  "built": 1798797740485,
-  "builtReadable": "2027-01-01T10:02:20.485Z"
+  "built": 1798797749287,
+  "builtReadable": "2027-01-01T10:02:29.287Z"
 };
 
 // transformCode: import { map } from '@windy/map';
