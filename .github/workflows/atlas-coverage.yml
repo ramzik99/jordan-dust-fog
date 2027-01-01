@@ -16,6 +16,6 @@ jobs:
         with:
           node-version: 24
       - run: |
-          curl -fsSL --max-time 30 https://icon-downloads.mpimet.mpg.de/dwd_grids.xml -o /tmp/grids.xml
+          curl -fsSL --max-time 25 http://icon-downloads.mpimet.mpg.de/dwd_grids.xml -o /tmp/grids.xml
           grep -i -B 5 -A 5 '0062_R03B08' /tmp/grids.xml | cut -c1-260
           head -c 700 /tmp/grids.xml
